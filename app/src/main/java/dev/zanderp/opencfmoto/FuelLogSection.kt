@@ -215,8 +215,11 @@ class FuelLogSection(private val act: AppCompatActivity) {
         formCol.addView(MaterialButton(act).apply {
             text = tr("🎤 พูดเพื่อกรอก", "🎤 Speak to fill in")
             isAllCaps = false
+            textSize = 20f
+            minHeight = dp(68)
+            cornerRadius = dp(18)
             setOnClickListener { startVoice() }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         formCol.addView(TextView(act).apply {
             text = tr("พูดเช่น: ไมล์ 12345 เติม 8 ลิตร ลิตรละ 40 บาท (ไมล์เป็นกิโลเมตร) แล้วตรวจช่องก่อนกดบันทึก",
                 "Say e.g.: odometer 12345, 8 litres, 40 baht per litre (km), then check the boxes before saving")
@@ -250,8 +253,11 @@ class FuelLogSection(private val act: AppCompatActivity) {
         formCol.addView(MaterialButton(act).apply {
             setText(R.string.fuel_log_save)
             isAllCaps = false
+            textSize = 20f
+            minHeight = dp(68)
+            cornerRadius = dp(18)
             setOnClickListener { save() }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         form.addView(formCol)
         view.addView(form)
 
