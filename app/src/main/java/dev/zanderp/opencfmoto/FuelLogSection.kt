@@ -11,10 +11,15 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.speech.RecognizerIntent
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -54,6 +59,14 @@ class FuelLogSection(private val act: AppCompatActivity) {
     private var series = Series.KML
 
     private enum class Series { KML, PRICE, COST }
+
+    private lateinit var heardText: TextView
+    /** 🎤 Google's speech window: the rider says the numbers, we fill the boxes (never saves by itself). */
+    private val speech = act.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == Activity.RESULT_OK) onSpeech(r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS).orEmpty())
+    }
+
+    private fun tr(th: String, en: String) = if (act.resources.configuration.locales[0].language == "th") th else en
 
     init {
         build()
@@ -199,6 +212,25 @@ class FuelLogSection(private val act: AppCompatActivity) {
         updateDateButton()
         val form = card()
         val formCol = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        formCol.addView(MaterialButton(act).apply {
+            text = tr("🎤 พูดเพื่อกรอก", "🎤 Speak to fill in")
+            isAllCaps = false
+            setOnClickListener { startVoice() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        formCol.addView(TextView(act).apply {
+            text = tr("พูดเช่น: ไมล์ 12345 เติม 8 ลิตร ลิตรละ 40 บาท (ไมล์เป็นกิโลเมตร) แล้วตรวจช่องก่อนกดบันทึก",
+                "Say e.g.: odometer 12345, 8 litres, 40 baht per litre (km), then check the boxes before saving")
+            textSize = 13f
+            setTextColor(color(R.color.text_secondary))
+            setPadding(0, dp(6), 0, dp(2))
+        })
+        heardText = TextView(act).apply {
+            textSize = 14f
+            setTextColor(color(R.color.text_primary))
+            setPadding(0, dp(2), 0, dp(10))
+            visibility = View.GONE
+        }
+        formCol.addView(heardText)
         formCol.addView(LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
             addView(cell(R.string.fuel_log_date, dateBtn, true))
@@ -227,6 +259,44 @@ class FuelLogSection(private val act: AppCompatActivity) {
         view.addView(sectionTitle(R.string.fuel_log_history))
         historyBox = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         view.addView(historyBox)
+    }
+
+    private fun startVoice() {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "th-TH")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "th-TH")
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+            putExtra(RecognizerIntent.EXTRA_PROMPT, tr("ไมล์ เติมกี่ลิตร ราคาลิตรละเท่าไร", "Odometer, litres, price per litre"))
+        }
+        try {
+            speech.launch(i)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(act, tr("เครื่องนี้ไม่มีระบบฟังเสียง (ต้องมีแอป Google)", "No speech recognition on this phone (needs the Google app)"), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun fmtNum(d: Double) = if (d == Math.floor(d)) String.format(Locale.US, "%.0f", d) else java.math.BigDecimal(d.toString()).stripTrailingZeros().toPlainString()
+
+    private fun onSpeech(heard: List<String>) {
+        heardText.visibility = View.VISIBLE
+        val best = FuelVoiceParser.best(heard)
+        if (best == null) {
+            heardText.text = tr("ได้ยินว่า: “${heard.firstOrNull().orEmpty()}” แต่จับตัวเลขไม่ได้ ลองพูดใหม่ เช่น ไมล์ 12345 เติม 8 ลิตร ลิตรละ 40 บาท",
+                "Heard: “${heard.firstOrNull().orEmpty()}” but found no numbers. Try again, e.g. odometer 12345, 8 litres, 40 baht per litre")
+            return
+        }
+        val (text, r) = best
+        r.odoKm?.let { odoEdit.setText(fmtNum(it)) }
+        r.liters?.let { litersEdit.setText(fmtNum(it)) }
+        r.pricePerL?.let { priceEdit.setText(fmtNum(it)) }
+        val missing = listOfNotNull(
+            if (r.odoKm == null) tr("ไมล์", "odometer") else null,
+            if (r.liters == null) tr("ลิตร", "litres") else null,
+            if (r.pricePerL == null) tr("ราคา", "price") else null,
+        )
+        heardText.text = tr("ได้ยินว่า: “$text”\nเติมให้แล้ว ตรวจแล้วกดบันทึก", "Heard: “$text”\nFilled in. Check, then tap Save.") +
+            (if (missing.isNotEmpty()) tr("\nยังขาด: ", "\nStill missing: ") + missing.joinToString(", ") else "")
     }
 
     private fun updateDateButton() {
