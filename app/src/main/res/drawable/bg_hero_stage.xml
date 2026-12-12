@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hero stage for the cut-out bike picture: green gradient with a soft gold glow behind the bike. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:endColor="@color/bg"
+                android:startColor="@color/surface_high" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.68"
+                android:centerY="0.62"
+                android:endColor="#00D1A955"
+                android:gradientRadius="260dp"
+                android:startColor="#38D1A955"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

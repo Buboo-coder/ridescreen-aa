@@ -1342,8 +1342,25 @@ class MainActivity : AppCompatActivity() {
                 android.graphics.BitmapFactory.decodeFile(p, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
             }.getOrNull()
         }
-        photo.setImageBitmap(bmp)
-        findViewById<View>(R.id.hero_placeholder).visibility = if (bmp == null) View.VISIBLE else View.GONE
+        val d = resources.displayMetrics.density
+        val hero = findViewById<View?>(R.id.hero_card)
+        val scrimOn = if (bmp != null) View.VISIBLE else View.GONE
+        findViewById<View?>(R.id.hero_scrim_top)?.visibility = scrimOn
+        findViewById<View?>(R.id.hero_scrim_bottom)?.visibility = scrimOn
+        if (bmp != null) {
+            // The rider's own Garage photo: full-bleed, as before.
+            photo.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            photo.setPadding(0, 0, 0, 0)
+            photo.setImageBitmap(bmp)
+            hero?.setBackgroundColor(ContextCompat.getColor(this, R.color.surface_high))
+        } else {
+            // No photo: the Zontes 368D picture on a green + gold stage.
+            photo.scaleType = android.widget.ImageView.ScaleType.FIT_END
+            photo.setPadding((8 * d).toInt(), (54 * d).toInt(), (14 * d).toInt(), (14 * d).toInt())
+            photo.setImageResource(R.drawable.bike_368d)
+            hero?.setBackgroundResource(R.drawable.bg_hero_stage)
+        }
+        findViewById<View>(R.id.hero_placeholder).visibility = View.GONE
         findViewById<TextView>(R.id.hero_name).text = bike?.name ?: ""
         findViewById<TextView>(R.id.hero_sub).text = bike?.qr?.ssid ?: getString(R.string.main_no_bike_paired_yet)
         // Wordmark: the last word in gold.
@@ -1533,6 +1550,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.btn_track)?.setOnClickListener { toggleRouteRecording() }
         findViewById<View>(R.id.btn_back_aa)?.setOnClickListener { backToAndroidAuto() }
+        findViewById<android.widget.LinearLayout?>(R.id.aa_keypad_host)?.let { AaKeypad.install(this, it) }
         findViewById<View>(R.id.parked_walk)?.setOnClickListener {
             val spot = Parking.get(this) ?: return@setOnClickListener
             try { startActivity(Parking.walkIntent(spot)) } catch (_: Exception) {
@@ -1571,7 +1589,7 @@ class MainActivity : AppCompatActivity() {
             val h = ((if (live) 190 else 280) * resources.displayMetrics.density).toInt()
             if (hero.layoutParams.height != h) { hero.layoutParams.height = h; hero.requestLayout() }
         }
-        findViewById<TextView?>(R.id.hero_name)?.textSize = if (live) 34f else 46f
+        findViewById<TextView?>(R.id.hero_name)?.textSize = if (live) 26f else 34f
         renderParked()
         renderPkeCard()
     }

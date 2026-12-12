@@ -51,12 +51,14 @@
                     android:scaleType="centerCrop" />
 
                 <View
+                    android:id="@+id/hero_scrim_top"
                     android:layout_width="match_parent"
                     android:layout_height="96dp"
                     android:layout_gravity="top"
                     android:background="@drawable/bg_hero_scrim_top" />
 
                 <View
+                    android:id="@+id/hero_scrim_bottom"
                     android:layout_width="match_parent"
                     android:layout_height="150dp"
                     android:layout_gravity="bottom"
@@ -633,6 +635,14 @@
                             android:layout_height="wrap_content"
                             android:orientation="horizontal" />
                     </HorizontalScrollView>
+
+                    <!-- Virtual Android Auto keypad (built in AaKeypad.kt). -->
+                    <LinearLayout
+                        android:id="@+id/aa_keypad_host"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical" />
                 </LinearLayout>
 
                 <!-- Parked: where the bike is, with the photo (RideScreen AA v2.2 card). -->
