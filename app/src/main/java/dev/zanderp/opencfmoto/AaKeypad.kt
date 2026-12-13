@@ -20,10 +20,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 
 /**
- * On-screen Android Auto keypad (back / up / home · left / OK / right · zoom− / down / zoom+),
- * drawn in the app's green + gold theme. Each key injects the same action a handlebar button would
- * ([MediaButtonBridge.injectAction]), so it only does something while Android Auto is projecting.
- * Arrows and zoom repeat while held. The card can be collapsed (remembered).
+ * On-screen Android Auto keypad (back / up / home · left / OK / right · assistant / down / saved
+ * place 1), drawn in the app's green + gold theme. Each key injects the same action a handlebar
+ * button would ([MediaButtonBridge.injectAction]), so it only does something while Android Auto is
+ * projecting. Arrows repeat while held. The card can be collapsed (remembered).
  * Built in code so no string or layout resources are needed.
  */
 object AaKeypad {
@@ -78,8 +78,8 @@ object AaKeypad {
         val body = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         val note = TextView(act).apply {
             text = tr(
-                "ใช้ได้ตอนฉาย Android Auto ขึ้นจอรถ · กดค้างเพื่อทำซ้ำ · ซูมใช้การหมุนลูกบิด",
-                "Works while Android Auto is on the dash · hold to repeat · zoom turns the knob",
+                "ใช้ได้ตอนฉาย Android Auto ขึ้นจอรถ · กดค้างปุ่มลูกศรเพื่อทำซ้ำ",
+                "Works while Android Auto is on the dash · hold the arrows to repeat",
             )
             setTextColor(color(R.color.text_secondary))
             textSize = 12f
@@ -94,6 +94,9 @@ object AaKeypad {
             tv.textSize = size
             tv.typeface = if (style == 2) black else semibold
             tv.isClickable = true
+            tv.maxLines = 1
+            tv.ellipsize = android.text.TextUtils.TruncateAt.END
+            tv.setPadding(dp(4f), 0, dp(4f), 0)
             tv.contentDescription = label
             val bg = GradientDrawable().apply {
                 cornerRadius = dp(18f).toFloat()
@@ -130,10 +133,16 @@ object AaKeypad {
             keyView("OK", 24f, 2, ButtonAction.SELECT, false),
             keyView("▶", 28f, 1, ButtonAction.DPAD_RIGHT, true),
         ))
+        // v2.4: the AA "knob scroll" these two slots used to send isn't a map zoom on Google Maps —
+        // it only moved list focus, which looked like extra up/down arrows. Swapped for two things
+        // that actually do something new: voice Assistant, and one-tap navigate to saved place 1
+        // (set from the home screen's destination chips, or Settings → Buttons).
+        val nav1Raw = SavedPlaces.name(act, 0).ifBlank { tr("ที่บันทึก 1", "Saved 1") }
+        val nav1Label = if (nav1Raw.length > 8) nav1Raw.take(7) + "…" else nav1Raw
         body.addView(row(
-            keyView(tr("ซูมออก", "Zoom −"), 18f, 0, ButtonAction.KNOB_BACK, true),
+            keyView(tr("🎙 เสียง", "🎙 Assistant"), 16f, 0, ButtonAction.ASSISTANT, false),
             keyView("▼", 28f, 1, ButtonAction.DPAD_DOWN, true),
-            keyView(tr("ซูมเข้า", "Zoom +"), 18f, 0, ButtonAction.KNOB_FORWARD, true),
+            keyView("📍 $nav1Label", 15f, 0, ButtonAction.NAV_1, false),
         ))
         card.addView(body)
 
