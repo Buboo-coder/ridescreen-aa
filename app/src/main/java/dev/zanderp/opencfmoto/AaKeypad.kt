@@ -62,14 +62,14 @@ object AaKeypad {
         val title = TextView(act).apply {
             text = tr("ปุ่มควบคุม Android Auto", "Android Auto keypad")
             setTextColor(color(R.color.text_primary))
-            textSize = 16f
+            textSize = 19f
             typeface = semibold
         }
         val toggle = TextView(act).apply {
             setTextColor(color(R.color.brand_gold))
-            textSize = 13f
+            textSize = 15f
             typeface = semibold
-            setPadding(dp(10f), dp(6f), dp(2f), dp(6f))
+            setPadding(dp(10f), dp(8f), dp(2f), dp(8f))
         }
         header.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         header.addView(toggle)
@@ -82,8 +82,8 @@ object AaKeypad {
                 "Works while Android Auto is on the dash · hold to repeat · zoom turns the knob",
             )
             setTextColor(color(R.color.text_secondary))
-            textSize = 11f
-            setPadding(0, dp(2f), 0, dp(8f))
+            textSize = 12f
+            setPadding(0, dp(2f), 0, dp(10f))
         }
         body.addView(note)
 
@@ -96,7 +96,7 @@ object AaKeypad {
             tv.isClickable = true
             tv.contentDescription = label
             val bg = GradientDrawable().apply {
-                cornerRadius = dp(16f).toFloat()
+                cornerRadius = dp(18f).toFloat()
                 when (style) {
                     0 -> { setColor(Color.TRANSPARENT); setStroke(dp(1.5f), color(R.color.outline)) }   // outlined
                     1 -> setColor(color(R.color.surface_high))                                           // arrows
@@ -109,30 +109,31 @@ object AaKeypad {
             return tv
         }
 
+        // v2.4: bigger keys (was 54dp) — easier to hit by feel while riding, still fits portrait.
         fun row(vararg keys: TextView): LinearLayout {
             val r = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
             keys.forEachIndexed { i, k ->
-                val lp = LinearLayout.LayoutParams(0, dp(54f), 1f)
-                lp.setMargins(if (i == 0) 0 else dp(5f), dp(4f), if (i == keys.lastIndex) 0 else dp(5f), dp(4f))
+                val lp = LinearLayout.LayoutParams(0, dp(84f), 1f)
+                lp.setMargins(if (i == 0) 0 else dp(6f), dp(6f), if (i == keys.lastIndex) 0 else dp(6f), dp(6f))
                 r.addView(k, lp)
             }
             return r
         }
 
         body.addView(row(
-            keyView("←", 22f, 0, ButtonAction.BACK, false),
-            keyView("▲", 20f, 1, ButtonAction.DPAD_UP, true),
-            keyView(tr("หน้าหลัก", "Home"), 14f, 0, ButtonAction.HOME, false),
+            keyView("←", 30f, 0, ButtonAction.BACK, false),
+            keyView("▲", 28f, 1, ButtonAction.DPAD_UP, true),
+            keyView(tr("หน้าหลัก", "Home"), 18f, 0, ButtonAction.HOME, false),
         ))
         body.addView(row(
-            keyView("◀", 20f, 1, ButtonAction.DPAD_LEFT, true),
-            keyView("OK", 18f, 2, ButtonAction.SELECT, false),
-            keyView("▶", 20f, 1, ButtonAction.DPAD_RIGHT, true),
+            keyView("◀", 28f, 1, ButtonAction.DPAD_LEFT, true),
+            keyView("OK", 24f, 2, ButtonAction.SELECT, false),
+            keyView("▶", 28f, 1, ButtonAction.DPAD_RIGHT, true),
         ))
         body.addView(row(
-            keyView(tr("ซูมออก", "Zoom −"), 14f, 0, ButtonAction.KNOB_BACK, true),
-            keyView("▼", 20f, 1, ButtonAction.DPAD_DOWN, true),
-            keyView(tr("ซูมเข้า", "Zoom +"), 14f, 0, ButtonAction.KNOB_FORWARD, true),
+            keyView(tr("ซูมออก", "Zoom −"), 18f, 0, ButtonAction.KNOB_BACK, true),
+            keyView("▼", 28f, 1, ButtonAction.DPAD_DOWN, true),
+            keyView(tr("ซูมเข้า", "Zoom +"), 18f, 0, ButtonAction.KNOB_FORWARD, true),
         ))
         card.addView(body)
 
