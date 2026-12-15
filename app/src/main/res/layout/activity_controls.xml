@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/controls_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -429,109 +430,9 @@
                         android:textSize="14sp" />
                 </LinearLayout>
 
-                <!-- knob back / up / knob fwd -->
+                <!-- back / up (knob) / home -->
                 <LinearLayout
-                    android:id="@+id/pad_row_knob"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_knob_back"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_prev" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_dpad_up"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_str" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_knob_fwd"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_next" />
-                </LinearLayout>
-
-                <!-- left / OK / right -->
-                <LinearLayout
-                    android:id="@+id/pad_row_mid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_dpad_left"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_str_2" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_select"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:text="OK" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_dpad_right"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_str_3" />
-                </LinearLayout>
-
-                <!-- down -->
-                <LinearLayout
-                    android:id="@+id/pad_row_down"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_dpad_down"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_str_4" />
-
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-                </LinearLayout>
-
-                <!-- back / home / assistant -->
-                <LinearLayout
-                    android:id="@+id/pad_row_nav"
+                    android:id="@+id/pad_row_1"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -544,25 +445,150 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
+                        android:minHeight="64dp"
+                        android:textSize="16sp"
+                        android:backgroundTint="@android:color/transparent"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="18dp"
+                        app:strokeColor="@color/outline"
+                        app:strokeWidth="1.5dp"
                         android:text="@string/controls_back" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_up"
+                        style="@style/Widget.OpenCfMoto.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="64dp"
+                        android:textSize="22sp"
+                        android:backgroundTint="@color/surface_high"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="18dp"
+                        android:text="▲" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_home"
                         style="@style/Widget.OpenCfMoto.Segment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="64dp"
+                        android:textSize="16sp"
+                        android:backgroundTint="@android:color/transparent"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="18dp"
+                        app:strokeColor="@color/outline"
+                        app:strokeWidth="1.5dp"
+                        android:text="@string/controls_home" />
+                </LinearLayout>
+
+                <!-- left / OK / right -->
+                <LinearLayout
+                    android:id="@+id/pad_row_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_dpad_left"
+                        style="@style/Widget.OpenCfMoto.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="64dp"
+                        android:textSize="22sp"
+                        android:backgroundTint="@color/surface_high"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="18dp"
+                        android:text="@string/controls_str_2" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_select"
+                        style="@style/Widget.OpenCfMoto.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginHorizontal="4dp"
                         android:layout_weight="1"
-                        android:text="@string/controls_home" />
+                        android:minHeight="64dp"
+                        android:textSize="20sp"
+                        android:backgroundTint="@color/brand_gold"
+                        android:textColor="@color/bg"
+                        app:cornerRadius="18dp"
+                        android:text="OK" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_dpad_right"
+                        style="@style/Widget.OpenCfMoto.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="64dp"
+                        android:textSize="22sp"
+                        android:backgroundTint="@color/surface_high"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="18dp"
+                        android:text="@string/controls_str_3" />
+                </LinearLayout>
+
+                <!-- assistant / down (knob) / saved place 1 -->
+                <LinearLayout
+                    android:id="@+id/pad_row_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_assistant"
                         style="@style/Widget.OpenCfMoto.Segment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="64dp"
+                        android:textSize="14sp"
+                        android:backgroundTint="@android:color/transparent"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="18dp"
+                        app:strokeColor="@color/outline"
+                        app:strokeWidth="1.5dp"
+                        android:text="@string/controls_voice" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_down"
+                        style="@style/Widget.OpenCfMoto.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="64dp"
+                        android:textSize="22sp"
+                        android:backgroundTint="@color/surface_high"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="18dp"
+                        android:text="▼" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_nav1"
+                        style="@style/Widget.OpenCfMoto.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="@string/controls_voice" />
+                        android:minHeight="64dp"
+                        android:textSize="13sp"
+                        android:backgroundTint="@android:color/transparent"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="18dp"
+                        app:strokeColor="@color/outline"
+                        app:strokeWidth="1.5dp"
+                        android:text="📍" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

@@ -79,7 +79,7 @@
     <string name="controls_night">กลางคืน</string>
     <string name="controls_on_screen_pad">ปุ่มบนหน้าจอ</string>
     <string name="controls_fullscreen">เต็มจอ</string>
-    <string name="controls_the_rotary_knob_steps_through_lists_the_arrows_j">ปุ่มหมุนใช้เลื่อนผ่านรายการ ส่วนลูกศรใช้กระโดดข้ามระหว่างส่วนต่าง ๆ ใช้ได้เฉพาะขณะ Android Auto กำลังฉายหน้าจอ ใช้เต็มจอระหว่างขับขี่ — หน้าจอโทรศัพท์จะไม่ดับ</string>
+    <string name="controls_the_rotary_knob_steps_through_lists_the_arrows_j">▲▼ เลื่อนทีละรายการ ใช้ได้ทุกหน้าจอ · ◀▶ ใช้สลับโซน ใช้ได้เฉพาะบางหน้าจอ · ใช้ได้เฉพาะขณะ Android Auto กำลังฉายหน้าจอ · ใช้เต็มจอระหว่างขับขี่ — หน้าจอโทรศัพท์จะไม่ดับ</string>
     <string name="controls_volume">ระดับเสียง</string>
     <string name="controls_phone_media_volume_nav_voice_music_use_this_when">ระดับเสียงสื่อของโทรศัพท์ (เสียงนำทางและเพลง) ใช้เมื่อปุ่มปรับเสียงของรถควบคุม Android Auto</string>
     <string name="controls_low">เบา</string>

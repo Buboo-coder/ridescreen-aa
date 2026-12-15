@@ -79,7 +79,7 @@
     <string name="controls_night">Night</string>
     <string name="controls_on_screen_pad">On-screen pad</string>
     <string name="controls_fullscreen">Fullscreen</string>
-    <string name="controls_the_rotary_knob_steps_through_lists_the_arrows_j">The rotary knob steps through lists; the arrows jump between areas. Works only while Android Auto is projecting. Use Fullscreen while riding — the phone stays awake.</string>
+    <string name="controls_the_rotary_knob_steps_through_lists_the_arrows_j">▲▼ move one item at a time, on any screen · ◀▶ switch areas, only on some screens · works only while Android Auto is projecting · use Fullscreen while riding — the phone stays awake.</string>
     <string name="controls_volume">Volume</string>
     <string name="controls_phone_media_volume_nav_voice_music_use_this_when">Phone media volume (nav voice &amp; music). Use this when the bike\'s volume buttons drive Android Auto.</string>
     <string name="controls_low">Low</string>

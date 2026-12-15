@@ -1550,7 +1550,6 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.btn_track)?.setOnClickListener { toggleRouteRecording() }
         findViewById<View>(R.id.btn_back_aa)?.setOnClickListener { backToAndroidAuto() }
-        findViewById<android.widget.LinearLayout?>(R.id.aa_keypad_host)?.let { AaKeypad.install(this, it) }
         findViewById<View>(R.id.parked_walk)?.setOnClickListener {
             val spot = Parking.get(this) ?: return@setOnClickListener
             try { startActivity(Parking.walkIntent(spot)) } catch (_: Exception) {

@@ -636,13 +636,6 @@
                             android:orientation="horizontal" />
                     </HorizontalScrollView>
 
-                    <!-- Virtual Android Auto keypad (built in AaKeypad.kt). -->
-                    <LinearLayout
-                        android:id="@+id/aa_keypad_host"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:orientation="vertical" />
                 </LinearLayout>
 
                 <!-- Parked: where the bike is, with the photo (RideScreen AA v2.2 card). -->

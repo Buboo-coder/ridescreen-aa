@@ -98,18 +98,44 @@ class ControlsActivity : AppCompatActivity() {
         // On-screen pad.
         btnPadFullscreen = findViewById(R.id.btn_pad_fullscreen)
         btnPadFullscreen.setOnClickListener { setPadFullscreen(!padFullscreen) }
-        findViewById<View>(R.id.btn_knob_back).setOnClickListener { scroll(-1) }
-        findViewById<View>(R.id.btn_knob_fwd).setOnClickListener { scroll(+1) }
-        findViewById<View>(R.id.btn_dpad_up).setOnClickListener { key(AaInput.KEY_UP) }
-        findViewById<View>(R.id.btn_dpad_down).setOnClickListener { key(AaInput.KEY_DOWN) }
+        // v3: ▲/▼ send the rotary KNOB (steps the selection one item at a time on every screen) —
+        // DPAD_UP/DOWN only jumped between panes and did nothing on screens like the AA home grid.
+        // ◀/▶ stay on DPAD_LEFT/RIGHT for the few screens with side-by-side panes.
+        findViewById<View>(R.id.btn_up).setOnClickListener { scroll(-1) }
+        findViewById<View>(R.id.btn_down).setOnClickListener { scroll(+1) }
         findViewById<View>(R.id.btn_dpad_left).setOnClickListener { key(AaInput.KEY_LEFT) }
         findViewById<View>(R.id.btn_dpad_right).setOnClickListener { key(AaInput.KEY_RIGHT) }
         findViewById<View>(R.id.btn_select).setOnClickListener { key(AaInput.KEY_ENTER) }
         findViewById<View>(R.id.btn_back).setOnClickListener { key(AaInput.KEY_BACK) }
         findViewById<View>(R.id.btn_home).setOnClickListener { key(AaInput.KEY_HOME) }
+        findViewById<MaterialButton>(R.id.btn_assistant).text = "🎙 " + getString(R.string.controls_voice)
         findViewById<View>(R.id.btn_assistant).setOnClickListener {
             ensureMicPermission()
             key(AaInput.KEY_ASSISTANT)
+        }
+
+        // v2.5: one-tap navigate to saved place 1 — same shortcut the home screen's keypad has,
+        // now also here where riders actually open this screen from while connected.
+        val tr = { th: String, en: String ->
+            if (resources.configuration.locales[0].language == "th") th else en
+        }
+        val nav1Name = SavedPlaces.name(this, 0)
+        findViewById<MaterialButton>(R.id.btn_nav1).text =
+            if (nav1Name.isBlank()) tr("📍 ตั้งที่บันทึก 1 ก่อน", "📍 Set saved place 1 first")
+            else "📍 $nav1Name"
+        findViewById<View>(R.id.btn_nav1).setOnClickListener {
+            if (nav1Name.isBlank()) {
+                Toast.makeText(
+                    this,
+                    tr(
+                        "ยังไม่ได้ตั้งที่บันทึก 1 — กลับหน้าแรก แตะชิปปักหมุดเหนือปุ่มควบคุม แล้วตั้งชื่อ/ที่อยู่",
+                        "Saved place 1 isn't set yet — on the home screen, tap the pin chip above the keypad and enter a name/address",
+                    ),
+                    Toast.LENGTH_LONG,
+                ).show()
+            } else {
+                NavLauncher.navigate(this, SavedPlaces.query(this, 0), LogBus::log)
+            }
         }
 
         // Touchscreen dashes (800MT, 1000 MT-X) run Android Auto's touch UI, which has no focus
@@ -307,7 +333,7 @@ class ControlsActivity : AppCompatActivity() {
         // Give the d-pad rows equal stretch so the pad uses the full height.
         val rowWeight = if (on) 1f else 0f
         val rowHeight = if (on) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
-        for (id in listOf(R.id.pad_row_knob, R.id.pad_row_mid, R.id.pad_row_down, R.id.pad_row_nav)) {
+        for (id in listOf(R.id.pad_row_1, R.id.pad_row_2, R.id.pad_row_3)) {
             val row = findViewById<LinearLayout>(id)
             val lp = row.layoutParams as LinearLayout.LayoutParams
             lp.height = rowHeight
@@ -416,10 +442,9 @@ class ControlsActivity : AppCompatActivity() {
     companion object {
         private const val REQ_MIC = 71
         private val PAD_BUTTON_IDS = intArrayOf(
-            R.id.btn_knob_back, R.id.btn_dpad_up, R.id.btn_knob_fwd,
+            R.id.btn_back, R.id.btn_up, R.id.btn_home,
             R.id.btn_dpad_left, R.id.btn_select, R.id.btn_dpad_right,
-            R.id.btn_dpad_down,
-            R.id.btn_back, R.id.btn_home, R.id.btn_assistant,
+            R.id.btn_assistant, R.id.btn_down, R.id.btn_nav1,
         )
     }
 }
