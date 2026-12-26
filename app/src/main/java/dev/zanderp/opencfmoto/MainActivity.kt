@@ -176,7 +176,6 @@ class MainActivity : AppCompatActivity() {
         }
         if (clearMap) {
             try { GpxSession.clear() } catch (_: Exception) {}
-            try { YtSession.clear() } catch (_: Exception) {}
             MapInputBridge.clear()
         }
         BikeLink.beginHandoff(this)
@@ -729,6 +728,58 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * If the app died with an uncaught exception last launch (recorded by [CrashGuard] before the
+     * process was killed — this runs even when the crash happens before any UI is shown, which is
+     * exactly when the rider never gets to see "Share Logs"), show the saved stack trace directly,
+     * in plain framework views only (no XML layout, no theme/style lookups, no app code) so this
+     * screen itself can't be the thing that crashes. One tap clears it and tries the real app again.
+     */
+    private fun showEmergencyCrashScreenIfPending(): Boolean {
+        return try {
+            val crash = CrashGuard.pendingCrashText(this) ?: return false
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            val root = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding(pad, pad * 2, pad, pad)
+                setBackgroundColor(android.graphics.Color.BLACK)
+            }
+            root.addView(
+                android.widget.TextView(this).apply {
+                    text = "แอปปิดตัวเองตอนเปิดครั้งก่อน — นี่คือข้อความ error ที่บันทึกไว้\n" +
+                        "กดค้างที่ข้อความด้านล่างเพื่อคัดลอก แล้วส่งให้ช่วยดู:"
+                    setTextColor(android.graphics.Color.WHITE)
+                    textSize = 14f
+                    setPadding(0, 0, 0, pad)
+                },
+            )
+            val scroll = android.widget.ScrollView(this)
+            scroll.addView(
+                android.widget.TextView(this).apply {
+                    text = crash
+                    setTextColor(android.graphics.Color.GREEN)
+                    textSize = 11f
+                    setTextIsSelectable(true)
+                    typeface = android.graphics.Typeface.MONOSPACE
+                },
+            )
+            root.addView(scroll, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+            root.addView(
+                android.widget.Button(this).apply {
+                    text = "ลบข้อความนี้ แล้วลองเปิดแอปใหม่"
+                    setOnClickListener {
+                        CrashGuard.clearCrash(this@MainActivity)
+                        recreate()
+                    }
+                },
+            )
+            setContentView(root)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /** After a fatal crash, tell the rider logs survived and keep Share Logs useful. */
     private fun maybeShowCrashRecovery() {
         if (CrashGuard.pendingCrashText(this) == null) return
@@ -771,7 +822,6 @@ class MainActivity : AppCompatActivity() {
                         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                         ProjectionHolder.projection = mpm.getMediaProjection(code, data)
                         GpxSession.clear()
-                        YtSession.clear()
                         log("screen-capture armed (FGS up after ${tries * 100}ms) — pick Entire screen or a single app (Android 14+)")
                         androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
                             .setTitle(R.string.main_mirror_ready_title)
@@ -806,6 +856,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (showEmergencyCrashScreenIfPending()) return
         AppSettings.applyToHolder(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
@@ -918,7 +969,6 @@ class MainActivity : AppCompatActivity() {
                 PxcHandshake.resetResyncBudget()
                 ProjectionHolder.projection = null
                 GpxSession.clear()
-                YtSession.clear()
                 ensureLocationPermission()
                 startAaFlow(saved)
             } else {
@@ -2586,7 +2636,6 @@ class MainActivity : AppCompatActivity() {
         ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
         ProjectionHolder.projection = null
         try { GpxSession.clear() } catch (_: Exception) {}
-        try { YtSession.clear() } catch (_: Exception) {}
         try { ProjectionService.stop(this) } catch (e: Exception) { log("projection stop: $e") }
         try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.releaseSession(this, ::log) } catch (e: Exception) { log("wifi leave: $e") }

@@ -2,22 +2,31 @@
 // Part of RideScreen AA (fork of OpenCfMoto). Free software under the GNU AGPL v3 or later.
 package dev.zanderp.opencfmoto
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.EditText
-import android.widget.TextView
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import com.google.android.material.button.MaterialButton
 
 /**
- * Phone-side picker for the "watch a video on the dash" feature: paste a YouTube link here (no
- * search/browse on the dash itself — most dashes, the Zontes 368D included, have no touchscreen),
- * then play it. This sets [YtSession] and asks [AndroidAutoService] to soft-switch the live bike
- * link onto a YouTube Presentation the same way the map does (see [YtDashUi] / `VideoPipeline`).
+ * Standalone "watch a video" screen — entirely separate from the Android Auto / map video
+ * pipeline (does not touch VideoPipeline, AndroidAutoService or EasyConnProber at all, by design:
+ * this plays on the PHONE's own screen only, it is not mirrored to the bike dash). Paste a
+ * YouTube link, it plays right here with a plain WebView + the YouTube IFrame API.
+ *
+ * Opened from its own home-screen tile; does not touch any other screen's code.
  */
 class YoutubeSetupActivity : AppCompatActivity() {
 
+    private var webView: WebView? = null
+
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_youtube_setup)
@@ -28,7 +37,7 @@ class YoutubeSetupActivity : AppCompatActivity() {
         }
 
         val link = findViewById<EditText>(R.id.et_yt_link)
-        val status = findViewById<TextView>(R.id.tv_yt_status)
+        val player = findViewById<FrameLayout>(R.id.yt_player_host)
 
         findViewById<MaterialButton>(R.id.btn_yt_play).setOnClickListener {
             val raw = link.text?.toString().orEmpty()
@@ -37,17 +46,40 @@ class YoutubeSetupActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.youtube_setup_invalid_link, Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
-            YtSession.prepare(videoId)
-            val ok = AndroidAutoService.switchToYoutubeProjection(this)
-            if (ok) {
-                status.text = getString(R.string.youtube_setup_playing)
-                status.visibility = android.view.View.VISIBLE
-                LogBus.log("[YT] setup: playing $videoId on dash")
-            } else {
-                Toast.makeText(this, R.string.youtube_setup_connect_first, Toast.LENGTH_LONG).show()
-                YtSession.clear()
-            }
+            play(player, videoId)
         }
+    }
+
+    private fun play(host: FrameLayout, videoId: String) {
+        try {
+            webView?.let { host.removeView(it); it.destroy() }
+            val wv = WebView(this)
+            wv.settings.javaScriptEnabled = true
+            wv.settings.domStorageEnabled = true
+            wv.settings.mediaPlaybackRequiresUserGesture = false
+            wv.webViewClient = WebViewClient()
+            wv.webChromeClient = WebChromeClient()
+            host.removeAllViews()
+            host.addView(wv, FrameLayout.LayoutParams(-1, -1))
+            wv.loadDataWithBaseURL(
+                "https://www.youtube.com",
+                playerHtml(videoId),
+                "text/html",
+                "utf-8",
+                null,
+            )
+            webView = wv
+            LogBus.log("[YT] playing $videoId on phone screen")
+        } catch (e: Exception) {
+            Toast.makeText(this, "เล่นวิดีโอไม่สำเร็จ: $e", Toast.LENGTH_LONG).show()
+            LogBus.log("[YT] play failed: $e")
+        }
+    }
+
+    override fun onDestroy() {
+        try { webView?.destroy() } catch (_: Exception) {}
+        webView = null
+        super.onDestroy()
     }
 
     /**
@@ -69,4 +101,29 @@ class YoutubeSetupActivity : AppCompatActivity() {
         }
         return null
     }
+
+    private fun playerHtml(videoId: String) = """
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+            <style>html,body,#player{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;}</style>
+        </head>
+        <body>
+            <div id="player"></div>
+            <script>
+                var tag = document.createElement('script');
+                tag.src = "https://www.youtube.com/iframe_api";
+                document.body.appendChild(tag);
+                function onYouTubeIframeAPIReady() {
+                    new YT.Player('player', {
+                        height: '100%', width: '100%', videoId: '$videoId',
+                        playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+                        events: { 'onReady': function(e){ e.target.playVideo(); } }
+                    });
+                }
+            </script>
+        </body>
+        </html>
+    """.trimIndent()
 }
