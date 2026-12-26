@@ -3,6 +3,7 @@
 package dev.zanderp.opencfmoto
 
 import android.annotation.SuppressLint
+import android.net.ConnectivityManager
 import android.os.Bundle
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -21,10 +22,19 @@ import com.google.android.material.button.MaterialButton
  * YouTube link, it plays right here with a plain WebView + the YouTube IFrame API.
  *
  * Opened from its own home-screen tile; does not touch any other screen's code.
+ *
+ * While connected to the bike, the whole app process is pinned to the bike's Wi‑Fi so the video
+ * stream to the dash stays stable — and that Wi‑Fi has no internet on purpose (see [BikeWifi] /
+ * [AppHttp]). Without doing anything about it, this screen's WebView would inherit that same
+ * no-internet pin and every video would fail to load. So while this screen is in the foreground
+ * we temporarily re-pin the process to a real internet network (same helper the map feature
+ * already uses), and put the bike pin back the moment we leave, so the dash connection is
+ * unaffected afterward.
  */
 class YoutubeSetupActivity : AppCompatActivity() {
 
     private var webView: WebView? = null
+    private var pinnedForVideo = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,10 +107,59 @@ class YoutubeSetupActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        pinInternetForVideo()
+    }
+
+    override fun onPause() {
+        unpinInternet()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        unpinInternet()
         try { webView?.destroy() } catch (_: Exception) {}
         webView = null
         super.onDestroy()
+    }
+
+    /**
+     * Re-points the WHOLE PROCESS's default network to a real internet connection (preferring
+     * cellular — same as [AppHttp]'s map/nav calls) for as long as this screen is in front, so the
+     * WebView can actually reach youtube.com even while the bike's no-internet Wi‑Fi is joined.
+     * No-op (and harmless) when not currently pinned to the bike at all.
+     */
+    private fun pinInternetForVideo() {
+        try {
+            val cm = getSystemService(ConnectivityManager::class.java) ?: return
+            AppHttp.ensureCellularUplink()
+            val net = AppHttp.internetNetwork() ?: run {
+                LogBus.log("[YT] no internet-capable network found yet to pin the video screen to")
+                return
+            }
+            cm.bindProcessToNetwork(net)
+            pinnedForVideo = true
+            LogBus.log("[YT] pinned process to internet network for phone video playback")
+        } catch (e: Exception) {
+            LogBus.log("[YT] pin internet failed: $e")
+        }
+    }
+
+    /** Restores whatever binding the rest of the app expects (bike Wi‑Fi if still connected). */
+    private fun unpinInternet() {
+        if (!pinnedForVideo) return
+        pinnedForVideo = false
+        try {
+            if (BikeWifi.currentNetwork != null) {
+                BikeWifi.rebindProcessToBike(this)
+            } else {
+                getSystemService(ConnectivityManager::class.java)?.bindProcessToNetwork(null)
+            }
+            LogBus.log("[YT] restored normal network binding after phone video playback")
+        } catch (e: Exception) {
+            LogBus.log("[YT] restore network bind failed: $e")
+        }
     }
 
     /**
