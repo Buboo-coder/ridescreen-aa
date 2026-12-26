@@ -636,6 +636,40 @@ class AndroidAutoService : Service() {
     }
 
     /**
+     * Soft AA→Video: stop Android Auto video, keep FGS + Wi‑Fi + PXC + handlebar bridge, attach a
+     * YouTube Presentation to the existing prober (same mechanism as [parkAaForMap], just gated on
+     * [YtSession] instead of [GpxSession]). Does not rejoin the bike AP.
+     */
+    private fun parkAaForYoutube(): Boolean {
+        if (!YtSession.active) {
+            LogBus.log("[AA→YT] no video selected — abort soft-switch")
+            return false
+        }
+        val prober = BikeLink.prober
+        if (prober == null || !prober.isRunning) {
+            LogBus.log("[AA→YT] prober not live — caller should join Wi‑Fi")
+            return false
+        }
+        LogBus.log("[AA→YT] parking AA video; keeping bike link + handlebar bridge")
+        softSwitchGraceUntil = System.currentTimeMillis() + 8_000L
+        try { prober.detachVideoSource() } catch (_: Exception) {}
+        parkAaVideoOnly()
+        updateNotification(
+            getString(R.string.notif_map_title),
+            getString(R.string.notif_map_text),
+        )
+        val ok = prober.attachOwnedGpxVideo()
+        if (ok) {
+            LogBus.log("[AA→YT] video attached")
+            ConnectionState.set(Phase.STREAMING)
+        } else {
+            LogBus.log("[AA→YT] video attach failed — try Stop then retry")
+            ConnectionState.set(Phase.ERROR, "Video switch failed — Stop, then retry")
+        }
+        return ok
+    }
+
+    /**
      * The Android Auto session ended. If the rider tapped Exit in AA ([userExit]), fully stop
      * projection — otherwise the bike keeps pulling the compositor's last frame and the dash freezes
      * on a stale image while the app still looks "connected". A transient drop is left alone so the
@@ -825,6 +859,24 @@ class AndroidAutoService : Service() {
             val prober = BikeLink.prober
             if (prober != null && prober.isRunning && GpxSession.active) {
                 LogBus.log("[AA→MAP] no AA service — attaching GPX on live prober")
+                return prober.attachOwnedGpxVideo()
+            }
+            return false
+        }
+
+        /**
+         * Soft-switch a live AA (or FGS) session to the YouTube video the rider just picked, on the
+         * same bike link. Call from the main thread. Returns false when the caller should fall back
+         * to a fresh Wi‑Fi join.
+         */
+        fun switchToYoutubeProjection(ctx: Context): Boolean {
+            val svc = active
+            if (svc != null) return svc.parkAaForYoutube()
+            AaVideoBridge.onSteadyVideo = null
+            AaVideoBridge.pipeline = null
+            val prober = BikeLink.prober
+            if (prober != null && prober.isRunning && YtSession.active) {
+                LogBus.log("[AA→YT] no AA service — attaching video on live prober")
                 return prober.attachOwnedGpxVideo()
             }
             return false

@@ -176,6 +176,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (clearMap) {
             try { GpxSession.clear() } catch (_: Exception) {}
+            try { YtSession.clear() } catch (_: Exception) {}
             MapInputBridge.clear()
         }
         BikeLink.beginHandoff(this)
@@ -770,6 +771,7 @@ class MainActivity : AppCompatActivity() {
                         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                         ProjectionHolder.projection = mpm.getMediaProjection(code, data)
                         GpxSession.clear()
+                        YtSession.clear()
                         log("screen-capture armed (FGS up after ${tries * 100}ms) — pick Entire screen or a single app (Android 14+)")
                         androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
                             .setTitle(R.string.main_mirror_ready_title)
@@ -916,6 +918,7 @@ class MainActivity : AppCompatActivity() {
                 PxcHandshake.resetResyncBudget()
                 ProjectionHolder.projection = null
                 GpxSession.clear()
+                YtSession.clear()
                 ensureLocationPermission()
                 startAaFlow(saved)
             } else {
@@ -1535,6 +1538,7 @@ class MainActivity : AppCompatActivity() {
         buildTile(R.id.btn_track, "📍", 0xFFE05A5A.toInt(), getString(R.string.home_tile_track), getString(R.string.home_tile_track_sub_off))
         buildTile(R.id.btn_back_aa, "🚗", 0xFF5FD07A.toInt(), getString(R.string.home_tile_back_aa), getString(R.string.home_tile_back_aa_sub))
         buildTile(R.id.btn_dvr, "📹", 0xFFE05A5A.toInt(), getString(R.string.home_tile_dvr), getString(R.string.home_tile_dvr_sub))
+        buildTile(R.id.btn_youtube, "📺", 0xFFE0485A.toInt(), getString(R.string.home_tile_youtube), getString(R.string.home_tile_youtube_sub))
         buildTile(R.id.btn_help, "❓", 0xFFA98BE0.toInt(), getString(R.string.home_tile_help), getString(R.string.home_tile_help_sub))
         buildTile(R.id.btn_park_photo, "📸", 0xFFD1A955.toInt(), getString(R.string.home_big_park), getString(R.string.home_big_park_sub), big = true)
         buildTile(R.id.btn_controls, "🎮", 0xFF5B8DEF.toInt(), getString(R.string.controls_controls), getString(R.string.home_big_controls_sub), big = true)
@@ -1542,6 +1546,9 @@ class MainActivity : AppCompatActivity() {
         buildTile(R.id.btn_trip, "⏱️", 0xFF5FD07A.toInt(), getString(R.string.home_big_trip), getString(R.string.home_big_trip_sub), big = true)
         findViewById<View>(R.id.btn_dvr)?.setOnClickListener {
             startActivity(Intent(this, DvrActivity::class.java))
+        }
+        findViewById<View>(R.id.btn_youtube)?.setOnClickListener {
+            startActivity(Intent(this, YoutubeSetupActivity::class.java))
         }
         findViewById<View>(R.id.btn_gmaps)?.setOnClickListener {
             if (!NavLauncher.openGoogleMaps(this, ::log)) {
@@ -2579,6 +2586,7 @@ class MainActivity : AppCompatActivity() {
         ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
         ProjectionHolder.projection = null
         try { GpxSession.clear() } catch (_: Exception) {}
+        try { YtSession.clear() } catch (_: Exception) {}
         try { ProjectionService.stop(this) } catch (e: Exception) { log("projection stop: $e") }
         try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.releaseSession(this, ::log) } catch (e: Exception) { log("wifi leave: $e") }

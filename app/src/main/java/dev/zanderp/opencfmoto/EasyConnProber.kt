@@ -294,8 +294,8 @@ class EasyConnProber(
             log("[MAP] attachOwnedGpxVideo: prober not running")
             return false
         }
-        if (!GpxSession.active) {
-            log("[MAP] attachOwnedGpxVideo: no map session")
+        if (!GpxSession.active && !YtSession.active) {
+            log("[MAP] attachOwnedGpxVideo: no map/video session")
             return false
         }
         detachVideoSource()

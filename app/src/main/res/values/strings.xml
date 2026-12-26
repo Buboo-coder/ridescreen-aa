@@ -689,6 +689,15 @@
     <string name="fuel_log_row_eff">%1$.1f km/L</string>
     <string name="home_tile_dvr">Bike camera</string>
     <string name="home_tile_dvr_sub">Front &amp; rear clips</string>
+    <string name="home_tile_youtube">Watch video</string>
+    <string name="home_tile_youtube_sub">Paste a link, play it on the dash</string>
+    <string name="youtube_setup_title">Watch a video on the dash</string>
+    <string name="youtube_setup_hint">Paste a YouTube link</string>
+    <string name="youtube_setup_play">Play on dash</string>
+    <string name="youtube_setup_invalid_link">That doesn\'t look like a YouTube link — paste the full video link, e.g. https://youtu.be/…</string>
+    <string name="youtube_setup_connect_first">Connect to the bike first (from the home screen), then come back and try again</string>
+    <string name="youtube_setup_playing">Playing on the dash — use ▲▼ to seek, OK to pause/play</string>
+    <string name="youtube_setup_warning">Watching video is a real distraction while riding — only use this parked, or let a passenger handle it.</string>
     <string name="dvr_title">Bike camera</string>
     <string name="dvr_tab_videos">Videos</string>
     <string name="dvr_tab_photos">Photos</string>

@@ -688,6 +688,15 @@
     <string name="fuel_log_row_eff">%1$.1f กม./ลิตร</string>
     <string name="home_tile_dvr">กล้องรถ</string>
     <string name="home_tile_dvr_sub">คลิปหน้า-หลัง</string>
+    <string name="home_tile_youtube">ดูวิดีโอ</string>
+    <string name="home_tile_youtube_sub">วางลิงก์ แล้วเล่นขึ้นจอรถ</string>
+    <string name="youtube_setup_title">ดูวิดีโอขึ้นจอรถ</string>
+    <string name="youtube_setup_hint">วางลิงก์ YouTube</string>
+    <string name="youtube_setup_play">เล่นขึ้นจอรถ</string>
+    <string name="youtube_setup_invalid_link">ลิงก์นี้ไม่ใช่ลิงก์ YouTube ที่รู้จัก — วางลิงก์เต็มของวิดีโอ เช่น https://youtu.be/…</string>
+    <string name="youtube_setup_connect_first">ต่อกับรถก่อน (จากหน้าแรก) แล้วกลับมาลองใหม่อีกครั้ง</string>
+    <string name="youtube_setup_playing">กำลังเล่นขึ้นจอรถแล้ว — ใช้ ▲▼ เลื่อนวิดีโอ กด OK หยุด/เล่นต่อ</string>
+    <string name="youtube_setup_warning">การดูวิดีโอเป็นสิ่งที่เบี่ยงเบนความสนใจจริงจังขณะขับขี่ — ใช้ตอนจอดรถเท่านั้น หรือให้คนซ้อนเป็นคนกดแทน</string>
     <string name="dvr_title">กล้องหน้า-หลังของรถ</string>
     <string name="dvr_tab_videos">วิดีโอ</string>
     <string name="dvr_tab_photos">รูปภาพ</string>

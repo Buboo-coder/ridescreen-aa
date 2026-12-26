@@ -80,6 +80,7 @@ class VideoPipeline(
     private var mirrorDisplayListener: DisplayManager.DisplayListener? = null
     private var gpxVoice: GpxVoice? = null
     private var gpxDashUi: GpxDashUi? = null
+    private var ytDashUi: YtDashUi? = null
     private var encoderW = 0
     private var encoderH = 0
     @Volatile private var running = false
@@ -153,6 +154,10 @@ class VideoPipeline(
         if (projection != null) {
             log("[VIDEO] mirror mode (MediaProjection — whole screen or single app)")
             setupProjectionDisplay(projection)
+        } else if (YtSession.active) {
+            log("[VIDEO] YouTube viewer mode (Presentation)")
+            if (Looper.myLooper() == Looper.getMainLooper()) setupYoutubePresentation()
+            else main.post { setupYoutubePresentation() }
         } else if (GpxSession.active) {
             log("[VIDEO] GPX viewer mode (Presentation)")
             // Soft AA→Map often runs on the main thread — set up immediately so the first IDR
@@ -479,6 +484,39 @@ class VideoPipeline(
         }
     }
 
+    /** One video the rider picked on the phone ([YtSession]), shown full-screen on the dash. */
+    private fun setupYoutubePresentation() {
+        try {
+            if (!YtSession.active || YtSession.videoId.isBlank()) {
+                log("[YT] no video selected — placeholder"); setupDisplayAndPresentation(); return
+            }
+            val display = createOwnVirtualDisplay() ?: return
+            val pres = Presentation(context, display)
+            val root = FrameLayout(pres.context).apply { setBackgroundColor(Color.BLACK) }
+            val ui = YtDashUi(pres.context, root, log, isAlive = { running })
+            if (!ui.bind()) {
+                ui.release()
+                setupDisplayAndPresentation()
+                return
+            }
+            ytDashUi = ui
+            pres.setContentView(root)
+            try {
+                pres.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } catch (_: Exception) {
+            }
+            pres.show()
+            presentation = pres
+            AndroidAutoService.setGpxScreenWake(context, true)
+            log("[YT] presentation shown → ${width}x${height}")
+        } catch (e: Exception) {
+            log("[YT] presentation failed: $e")
+            try { ytDashUi?.release() } catch (_: Exception) {}
+            ytDashUi = null
+            setupDisplayAndPresentation()
+        }
+    }
+
     @SuppressLint("MissingPermission")
     private fun setupGpxPresentation() {
         try {
@@ -785,7 +823,7 @@ class VideoPipeline(
         // Soft AA→Map keeps the FGS wake; only release when this was the map Presentation itself
         // or a full stop (abandonNavigation). Soft-switch stops the AA compositor with
         // abandonNavigation=false and must not drop the screen wake before GPX attaches.
-        if (abandonNavigation || gpxDashUi != null) {
+        if (abandonNavigation || gpxDashUi != null || ytDashUi != null) {
             AndroidAutoService.setGpxScreenWake(context, false)
         }
         GpxSession.clearTouchTarget()
@@ -799,6 +837,8 @@ class VideoPipeline(
         main.post {
             try { gpxDashUi?.release() } catch (_: Exception) {}
             gpxDashUi = null
+            try { ytDashUi?.release() } catch (_: Exception) {}
+            ytDashUi = null
             try { presentation?.dismiss() } catch (_: Exception) {}
             presentation = null
             try { virtualDisplay?.release() } catch (_: Exception) {}
