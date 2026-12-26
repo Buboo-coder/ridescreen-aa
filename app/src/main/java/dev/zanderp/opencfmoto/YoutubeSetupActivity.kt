@@ -62,12 +62,20 @@ class YoutubeSetupActivity : AppCompatActivity() {
                 ?: wv.settings.userAgentString
             wv.webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-                    // Keep the viewer here: don't let the page navigate away to the full
-                    // youtube.com / m.youtube.com site or an "open the app" redirect.
-                    return if (url.contains("youtube.com/embed/")) {
-                        false
-                    } else {
+                    // Let the embed iframe itself load normally.
+                    if (url.contains("youtube.com/embed/")) {
+                        return false
+                    }
+                    // Anything else (the "watch on YouTube" fallback button that YouTube's own
+                    // error overlay shows, an "open the app" prompt, etc.) — hand it off to the
+                    // real YouTube app or the phone's browser instead of silently doing nothing.
+                    return try {
+                        startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)),
+                        )
                         true
+                    } catch (_: Exception) {
+                        false
                     }
                 }
             }
