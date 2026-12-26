@@ -57,7 +57,20 @@ class YoutubeSetupActivity : AppCompatActivity() {
             wv.settings.javaScriptEnabled = true
             wv.settings.domStorageEnabled = true
             wv.settings.mediaPlaybackRequiresUserGesture = false
-            wv.webViewClient = WebViewClient()
+            wv.settings.userAgentString = wv.settings.userAgentString
+                ?.replace("; wv)", ")")
+                ?: wv.settings.userAgentString
+            wv.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                    // Keep the viewer here: don't let the page navigate away to the full
+                    // youtube.com / m.youtube.com site or an "open the app" redirect.
+                    return if (url.contains("youtube.com/embed/")) {
+                        false
+                    } else {
+                        true
+                    }
+                }
+            }
             wv.webChromeClient = WebChromeClient()
             host.removeAllViews()
             host.addView(wv, FrameLayout.LayoutParams(-1, -1))
@@ -102,27 +115,25 @@ class YoutubeSetupActivity : AppCompatActivity() {
         return null
     }
 
+    /**
+     * A minimal page holding just a single standard YouTube <iframe> embed — no custom
+     * IFrame-API script injection. This is the well-known reliable way to play one video inside
+     * an Android WebView; YouTube's own built-in controls (play/pause/seek/fullscreen) are used
+     * directly since this is a touchscreen-phone feature, not the dash/knob use-case.
+     */
     private fun playerHtml(videoId: String) = """
         <!DOCTYPE html>
         <html>
         <head>
             <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-            <style>html,body,#player{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;}</style>
+            <style>html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;}
+            iframe{display:block;width:100%;height:100%;border:0;}</style>
         </head>
         <body>
-            <div id="player"></div>
-            <script>
-                var tag = document.createElement('script');
-                tag.src = "https://www.youtube.com/iframe_api";
-                document.body.appendChild(tag);
-                function onYouTubeIframeAPIReady() {
-                    new YT.Player('player', {
-                        height: '100%', width: '100%', videoId: '$videoId',
-                        playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
-                        events: { 'onReady': function(e){ e.target.playVideo(); } }
-                    });
-                }
-            </script>
+            <iframe
+                src="https://www.youtube.com/embed/$videoId?autoplay=1&playsinline=1&rel=0&modestbranding=1"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen></iframe>
         </body>
         </html>
     """.trimIndent()
